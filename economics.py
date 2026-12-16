@@ -36,6 +36,16 @@ def capex(cost_factor,diameter,cost_exponent,length,installation_factor,interest
     annualized_CAPEX = C_installed*crf
     return annualized_CAPEX
 def capex_from_unitcost(cost_per_m,length,installation_factor,interest,plant_lifetime):
+    if cost_per_m <=0:
+        raise ValueError("Please Put the Correct Value of cost_per_m It cannot be negative and zero")
+    elif length <=0:
+        raise ValueError("Please Put the Correct Value of length It cannot be negative or zero")
+    elif installation_factor <0:
+        raise ValueError("Please Put the Correct Value of installation_factor It cannot be negative")
+    elif interest <0:
+        raise ValueError("Please Put the Correct Value of interest It cannot be negative")
+    elif plant_lifetime <=0:
+        raise ValueError("Please Put the Correct Value of plant_lifetime It cannot be negative or Zero")
     c_installed = (cost_per_m*length)*(1+installation_factor)
     if interest == 0:
         crf =  1/plant_lifetime
