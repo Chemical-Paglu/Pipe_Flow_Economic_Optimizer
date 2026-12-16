@@ -1,0 +1,6 @@
+# Pipe Flow & Techno-Economic Optimizer
+A modular Python engineering tool for steady-state hydraulic analysis (Darcy–Weisbach + Colebrook–White) and lifecycle Total Annualized Cost (TAC) pipe-size optimization using external vendor catalogs.
+## Data Sources & Engineering Basis
+* **Pipe Dimensions & Unit Weights:** ASME B36.10M (Schedule 40 carbon steel pipe); inner diameter calculated as `ID = (OD - 2 * wall_thickness) / 1000`.
+* **Surface Roughness:** New commercial carbon steel absolute roughness = `0.045 mm` (`0.000045 m`), per Moody (1944) and Crane Technical Paper No. 410 (TP-410).
+* **Pipe Material Pricing (`pipe_catalog.csv`):** Bare seamless carbon steel (ASTM A106 Gr. B, Schedule 40) supply cost computed as `ASME Unit Weight (kg/m) × Market Rate (₹/kg)` using indicative Indian-make ex-mill base rates (May 2026, exclusive of GST; ref: Steel Pipes Factory ASTM A106 Gr. B Indian-Make Price List). Users can replace `Rate_INR_per_kg` or `Cost_per_m_INR` with current supplier quotes in Excel/CSV without editing any Python code.
