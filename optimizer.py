@@ -1,4 +1,5 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 from hydraulics import calculate_k_total
 from economics import evaluate_catalog_pipe
 def load_pipe_catalog(filepath):
@@ -62,8 +63,47 @@ def optimize_pipe_size (catalog_dataframe,discharge,pipe_length,fluid_density,dy
                 optimal_pipe_finally = pipe_result
     pipe_result_Data_Frame = pd.DataFrame(Final_result)
     return pipe_result_Data_Frame,optimal_pipe_finally
-
-
+def plot_total_annualised_cost_tradeoff(result_data_frame,optimal_pipe,filename="total_annualised_cost_tradeoff.png"):
+    diameters_mm = result_data_frame["Inner_Diameter_m"]*1000
+    capex_lakhs = result_data_frame["Annual_CAPEX_INR"]/100000
+    opex_lakhs = result_data_frame["Annual_OPEX_INR"]/100000
+    plot_total_annualised_cost_lakhs = result_data_frame["Total_Annulaized_Cost"]/100000
+    feasible_diameter = []
+    feasible_total_annulized_cost = []
+    infeasible_diameter = []
+    infeasible_total_annulized_cost = []
+    for index,row_data in result_data_frame.iterrows():
+        dia_mm = row_data["Inner_Diameter_m"]*1000
+        total_annualised_cost = row_data["Total_Annulaized_Cost"]/100000
+        if row_data["Feasible"]== True:
+            feasible_diameter.append(dia_mm)
+            feasible_total_annulized_cost.append(total_annualised_cost)
+        else:
+            infeasible_diameter.append(dia_mm)
+            infeasible_total_annulized_cost.append(total_annualised_cost)
+    plt.figure(figsize=(10,6))
+    plt.plot(diameters_mm,capex_lakhs,linestyle="--",color="blue",label ="Annual CAPEX")
+    plt.plot(diameters_mm,opex_lakhs,linestyle = "--",color = "orange",label="Annual OPEX")
+    plt.plot(diameters_mm,plot_total_annualised_cost_lakhs,linewidth=2.5,color = "black",label="Total Annualized Cost(TAC)")
+    plt.scatter(feasible_diameter,feasible_total_annulized_cost,color ="green",marker="o",s=70,zorder=4,label = "Feasible EPC Pipe")
+    plt.scatter(infeasible_diameter,infeasible_total_annulized_cost,color ="red",marker="x",s=70,zorder=4,label = "Infeasible Pipe")
+    if optimal_pipe is not None:
+        optimal_diameter = optimal_pipe["Inner_Diameter_m"]*1000
+        optimal_pipe_total_annualized_cost = optimal_pipe["Total_Annulaized_Cost"]/100000
+        plt.scatter(optimal_diameter,optimal_pipe_total_annualized_cost,color="gold",edgecolors="black",marker="*",s=300,zorder = 5,label = f"Optimal:{optimal_pipe['NPS']}")
+        label_text = (f"Optimal:{optimal_pipe['NPS']}\n"f"TAC:Rs.{optimal_pipe_total_annualized_cost:.2f}L/yr\n"f"v{optimal_pipe['Velocity_m_s']:.2f}m/s")
+        plt.annotate(label_text,xy=(optimal_diameter,optimal_pipe_total_annualized_cost),xytext=(optimal_diameter+15,optimal_pipe_total_annualized_cost*1.6),arrowprops=dict(arrowstyle="->",color="black"),fontsize=9,fontweight="bold")
+        plt.ylim(0,optimal_pipe_total_annualized_cost*3.0)
+    else:
+        plt.ylim(0,plot_total_annualised_cost_lakhs.min()*3.0)
+    plt.xlabel("Pipe Inner Diameter (mm)")
+    plt.ylabel("Annualized Cost (INR Lakhs / year)")
+    plt.title("Pipe Diameter Techno-Economic Trade-Off(CAPEX Vs OPEX Vs TAC)")
+    plt.grid(True,linestyle=":",alpha=0.6)
+    plt.legend()
+    plt.savefig(filename,dpi=1000,bbox_inches="tight")
+    plt.show()
+    return
 if __name__ == "__main__":
     catalog = load_pipe_catalog("pipe_catalog.csv")
     total_fitting_resistance = calculate_k_total(elbows_90 = 4,globe_valves=1)
@@ -75,3 +115,4 @@ if __name__ == "__main__":
     else:
         for key in Result:
             print(key, ":", Result[key])
+    plot_total_annualised_cost_tradeoff(table, Result)
