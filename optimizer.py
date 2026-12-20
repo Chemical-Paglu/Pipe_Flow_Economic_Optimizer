@@ -101,7 +101,7 @@ def plot_total_annualised_cost_tradeoff(result_data_frame,optimal_pipe,filename=
     plt.title("Pipe Diameter Techno-Economic Trade-Off(CAPEX Vs OPEX Vs TAC)")
     plt.grid(True,linestyle=":",alpha=0.6)
     plt.legend()
-    plt.savefig(filename,dpi=1000,bbox_inches="tight")
+    plt.savefig(filename,dpi=100,bbox_inches="tight")
     plt.show()
     return
 if __name__ == "__main__":
