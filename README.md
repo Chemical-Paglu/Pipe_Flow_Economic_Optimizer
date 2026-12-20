@@ -4,7 +4,7 @@ A modular Python engineering tool for single-line industrial pipe sizing and lif
 
 ![Pipe Diameter Techno-Economic Trade-Off](total_annualised_cost_tradeoff.png)
 
-*This sample run was executed for a 100 m carbon steel water line with a discharge of $0.015\text{ m}^3/\text{s}$, four 90° elbows, 1 globe valve, and $+10\text{ m}$ of uphill lift (elevation). The **5 in** pipe was cheapest on paper (approximately ₹1.99 L/yr) but was rejected as a non-standard EPC size, automatically selecting **6 in Schedule 40** (approximately ₹2.04 L/yr, $v = 0.80\text{ m/s}$, frictional pressure drop $= 0.068\text{ bar/100 m}$). Notice that annual OPEX plateaus around ₹1.26 L/yr for larger pipes (8 in – 12 in) due to the minimum pumping energy required to overcome the $+10\text{ m}$ static elevation lift.*
+*This sample run was executed for a 100 m carbon steel water line with a discharge of 0.015 m³/s, four 90° elbows, 1 globe valve, and +10 m of uphill lift (elevation). The **5 in** pipe was cheapest on paper (approximately ₹1.99 L/yr) but was rejected as a non-standard EPC size, automatically selecting **6 in Schedule 40** (approximately ₹2.04 L/yr, v = 0.80 m/s, frictional pressure drop = 0.068 bar/100 m). Notice that annual OPEX plateaus around ₹1.26 L/yr for larger pipes (8 in – 12 in) due to the minimum pumping energy required to overcome the +10 m static elevation lift.*
 
 ---
 
@@ -48,16 +48,14 @@ Pipe_Flow_Economic_Optimizer/
 * **Major Friction Loss (Darcy–Weisbach):** $\Delta P_{\text{major}} = f \frac{L}{D} \frac{\rho v^2}{2}$
 * **Minor Fitting Loss (Crane TP-410):** $\Delta P_{\text{minor}} = K_{\text{total}} \frac{\rho v^2}{2}$
 * **Signed Static Elevation Head:** $\Delta P_{\text{static}} = \rho g \Delta z$ (set to `0.0` at zero flow; $g = 9.80665\text{ m/s}^2$)
-* **Frictional Pressure Gradient ($\Delta P / 100\text{ m}$, excluding static head):**
-  $$\Delta P_{100\text{m}} = \frac{\Delta P_{\text{major}} + \Delta P_{\text{minor}}}{L} \times \frac{100}{10^5}\;\text{bar/100 m}$$
-* **Pump Shaft Power (with downhill gravity clamping):**
-  $$P_{\text{shaft}} = \frac{\max(0,\; \Delta P_{\text{major}} + \Delta P_{\text{minor}} + \Delta P_{\text{static}}) \cdot Q}{\eta}$$
+* **Frictional Pressure Gradient ($\Delta P / 100\text{ m}$, excluding static head):** $`\Delta P_{100\text{m}} = \frac{\Delta P_{\text{major}} + \Delta P_{\text{minor}}}{L} \times \frac{100}{10^5}\ \text{bar/100 m}`$
+* **Pump Shaft Power (with downhill gravity clamping):** $`P_{\text{shaft}} = \frac{\max(0,\ \Delta P_{\text{major}} + \Delta P_{\text{minor}} + \Delta P_{\text{static}}) \cdot Q}{\eta}`$
 
 ### 3. Techno-Economics (`economics.py`)
-* **Annual Electricity OPEX:** $\text{OPEX} = \left(\frac{P_{\text{shaft}}}{1000}\right) \times H_{\text{op}} \times C_{\text{elec}}$
-* **Installed Pipe Cost:** $C_{\text{installed}} = (1 + F) \times (\text{Cost\_per\_m} \times L)$
-* **Capital Recovery Factor:** $\text{CRF} = \frac{i(1+i)^n}{(1+i)^n - 1}$ (reduces to $1/n$ when $i = 0$)
-* **Annual CAPEX & TAC:** $\text{CAPEX}_{\text{annual}} = C_{\text{installed}} \times \text{CRF}$, and $\text{TAC} = \text{CAPEX}_{\text{annual}} + \text{OPEX}$
+* **Annual Electricity OPEX:** $`\text{OPEX} = \left(\frac{P_{\text{shaft}}}{1000}\right) \times H_{\text{op}} \times C_{\text{elec}}`$
+* **Installed Pipe Cost:** $`C_{\text{installed}} = (1 + F) \times (\text{Cost per m} \times L)`$
+* **Capital Recovery Factor:** $`\text{CRF} = \frac{i(1+i)^n}{(1+i)^n - 1}`$ (reduces to `1/n` when $i = 0$)
+* **Annual CAPEX & TAC:** $`\text{CAPEX}_{\text{annual}} = C_{\text{installed}} \times \text{CRF}`$, and $`\text{TAC} = \text{CAPEX}_{\text{annual}} + \text{OPEX}`$
 
 ### 4. EPC Line-Sizing Constraints (`optimizer.py`)
 Every catalog pipe is checked independently against four plant criteria: minimum velocity ($v_{\min}$), maximum velocity ($v_{\max}$), maximum frictional pressure gradient ($\Delta P / 100\text{ m}$), and standard EPC procurement size (`Common_EPC_Size`).
@@ -71,7 +69,7 @@ All four modules are verified end-to-end against analytical solutions, literatur
 | # | Verification Check | Benchmark / Physics Basis | Tolerance / Criterion | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Laminar Flow ($Re = 1000$) | Exact Hagen–Poiseuille ($f = 64/Re = 0.064$) | Rel. error $< 10^{-6}$ | PASS |
-| 2 | Turbulent Flow ($Re = 10^5$, $\varepsilon/D = 0.001$) | Published Moody / Colebrook–White ($f = 0.022174$) | Rel. error $< 0.1\%$ | PASS |
+| 2 | Turbulent Flow ($Re = 10^5$, $\varepsilon/D = 0.001$) | Published Moody / Colebrook–White ($f = 0.022174$) | Rel. error < 0.1% | PASS |
 | 3 | Fitting Resistance ($K_{\text{total}}$) | Crane TP-410 ($4 \times 90^\circ$ elbows + 1 globe valve $\Rightarrow K_{\text{total}} = 9.0$) | Rel. error $< 10^{-6}$ | PASS |
 | 4 | Static Elevation Head Separation | $+10\text{ m}$ lift adds exact $\rho g \Delta z = 97.87\text{ kPa}$ | Rel. error $< 10^{-4}$ | PASS |
 | 5 | Frictional Gradient Invariance | `dP_per_100m_bar` unaffected by $+10\text{ m}$ elevation | Rel. error $< 10^{-6}$ | PASS |
