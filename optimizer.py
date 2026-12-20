@@ -91,7 +91,7 @@ def plot_total_annualised_cost_tradeoff(result_data_frame,optimal_pipe,filename=
         optimal_diameter = optimal_pipe["Inner_Diameter_m"]*1000
         optimal_pipe_total_annualized_cost = optimal_pipe["Total_Annulaized_Cost"]/100000
         plt.scatter(optimal_diameter,optimal_pipe_total_annualized_cost,color="gold",edgecolors="black",marker="*",s=300,zorder = 5,label = f"Optimal:{optimal_pipe['NPS']}")
-        label_text = (f"Optimal :  {optimal_pipe['NPS']} \n"f" TAC: Rs.{optimal_pipe_total_annualized_cost:.2f} L/yr\n"f"v {optimal_pipe['Velocity_m_s']:.2f} m/s")
+        label_text = (f"Optimal:  {optimal_pipe['NPS']} \n"f"TAC: Rs{optimal_pipe_total_annualized_cost:.2f} L/yr\n"f"v {optimal_pipe['Velocity_m_s']:.2f} m/s")
         plt.annotate(label_text,xy=(optimal_diameter,optimal_pipe_total_annualized_cost),xytext=(optimal_diameter+15,optimal_pipe_total_annualized_cost*1.6),arrowprops=dict(arrowstyle="->",color="black"),fontsize=9,fontweight="bold")
         plt.ylim(0,optimal_pipe_total_annualized_cost*3.0)
     else:
